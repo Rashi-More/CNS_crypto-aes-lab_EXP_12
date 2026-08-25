@@ -1,148 +1,248 @@
-AES Security Analysis: ECB vs CBC
-Overview
+<div align="center">
 
-This project demonstrates the security differences between AES (Advanced Encryption Standard) using ECB (Electronic Codebook) and CBC (Cipher Block Chaining) modes.
+# 🔐 AES SECURITY ANALYSIS
+### ECB vs CBC Mode Comparison
 
-The experiment encrypts the same plaintext using both modes and compares their ciphertext blocks to demonstrate how ECB can reveal repeated plaintext patterns, while CBC hides those patterns through chaining and the use of a random Initialization Vector (IV).
+<strong>A practical cryptography experiment demonstrating why encryption mode matters.</strong>
 
-Technologies Used
-Python 3
-PyCryptodome
-AES-128 encryption
-ECB mode
-CBC mode
-Google Colab / Jupyter Notebook
-Installation
+<br>
 
-Install the required cryptography library using:
+[![Overview](https://img.shields.io/badge/🔎_Overview-2563EB?style=for-the-badge)](#-overview)
+[![Features](https://img.shields.io/badge/✨_Features-7C3AED?style=for-the-badge)](#-features)
+[![ECB vs CBC](https://img.shields.io/badge/⚔️_ECB_vs_CBC-059669?style=for-the-badge)](#️-ecb-vs-cbc)
 
-pip install pycryptodome
+<br>
 
-How It Works
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white)
+![AES-128](https://img.shields.io/badge/AES--128-Cryptography-DC2626?style=flat-square)
+![PyCryptodome](https://img.shields.io/badge/PyCryptodome-Library-F59E0B?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Completed-16A34A?style=flat-square)
 
-The program performs the following operations:
+</div>
 
-Defines a 16-byte AES-128 key.
-Creates plaintext containing repeated data.
-Encrypts the plaintext using AES-ECB.
-Decrypts the ECB ciphertext.
-Splits the ECB ciphertext into 16-byte blocks.
-Counts repeated ECB ciphertext blocks.
-Encrypts the same plaintext using AES-CBC.
-Generates a random 16-byte IV for CBC.
-Decrypts the CBC ciphertext.
-Splits the CBC ciphertext into blocks.
-Compares the uniqueness of ECB and CBC ciphertext blocks.
-Verifies that both encryption methods successfully recover the original plaintext.
-Example Plaintext
+<br>
 
-The experiment intentionally uses repeated plaintext:
+## 🔎 Overview
 
-TEMP=30C;TEMP=30C;TEMP=30C;TEMP=30C;TEMP=30C;TEMP=30C;
+This project demonstrates the security differences between **AES-ECB** and **AES-CBC** encryption modes.
 
+A deliberately repetitive plaintext is encrypted using both modes. The resulting ciphertext blocks are then analyzed to show how ECB can expose patterns, while CBC uses a random Initialization Vector (IV) and chaining to hide those patterns.
 
-The repeated values make it easier to observe the pattern leakage problem associated with ECB.
+> 💡 **Main Idea:** The security of AES depends not only on the cipher itself, but also on how the cipher is used.
 
-ECB Mode
+<br>
 
-In ECB mode, each plaintext block is encrypted independently.
+## 🎯 Objectives
 
-If two plaintext blocks are identical and the same key is used, their ciphertext blocks will also be identical.
+<table>
+<tr>
+<td width="50%" valign="top">
 
-Therefore, repeated ciphertext blocks may reveal information about patterns in the original plaintext.
+**🔐 Encryption**
+- AES-128 encryption
+- ECB mode
+- CBC mode
+- PKCS#7 padding
+- Random CBC IV
 
-The program checks this using:
+</td>
+<td width="50%" valign="top">
 
+**🔍 Analysis**
+- Display ciphertext blocks
+- Detect repeated blocks
+- Compare ECB and CBC
+- Verify decryption
+- Demonstrate pattern leakage
+
+</td>
+</tr>
+</table>
+
+<br>
+
+## 🧪 Experiment
+
+### Input
+
+The experiment uses intentionally repeated data:
+
+```
+TEMP=30C;TEMP=30C;TEMP=30C;
+TEMP=30C;TEMP=30C;TEMP=30C;
+```
+
+The repeated values make the difference between ECB and CBC easier to observe.
+
+<br>
+
+## ⚔️ ECB vs CBC
+
+| Feature | 🔴 ECB | 🟢 CBC |
+|---|:---:|:---:|
+| **Initialization Vector** | ❌ No | ✅ Yes |
+| **Chaining** | ❌ No | ✅ Yes |
+| **Identical Plaintext Blocks** | ⚠️ Same Ciphertext | ✅ Different Ciphertext |
+| **Pattern Leakage** | 🔴 High | 🟢 Reduced |
+| **Suitable for General Data** | ❌ No | ⚠️ Legacy Mode |
+
+<br>
+
+### 🔴 ECB — Pattern Leakage
+
+ECB encrypts every block independently.
+
+```
+┌──────────────────┐
+│ Plaintext Block  │
+└────────┬─────────┘
+         │
+         ▼
+   ┌───────────┐
+   │    AES    │
+   │    KEY    │
+   └─────┬─────┘
+         │
+         ▼
+┌──────────────────┐
+│ Ciphertext Block │
+└──────────────────┘
+```
+
+Therefore:
+
+```
+Same Plaintext
+      ↓
+Same Key
+      ↓
+Same Ciphertext
+```
+
+This means repeated data can produce repeated ciphertext blocks.
+
+<br>
+
+### 🟢 CBC — Chaining
+
+CBC combines each plaintext block with the previous ciphertext block.
+
+```
+                 Random IV
+                    │
+                    ▼
+Plaintext ── XOR ──► AES ──► Ciphertext
+                    ▲             │
+                    │             │
+                    └──── XOR ◄───┘
+```
+
+This prevents identical plaintext blocks from directly producing identical ciphertext blocks.
+
+<br>
+
+## 📊 Block Analysis
+
+AES operates on blocks of:
+
+```
+16 bytes
+```
+
+The program displays every ciphertext block and calculates:
+
+```python
+len(ecb_blocks)
 len(set(ecb_blocks))
+```
 
+and:
 
-If the number of unique blocks is smaller than the total number of blocks, repeated ciphertext blocks exist.
+```python
+len(cbc_blocks)
+len(set(cbc_blocks))
+```
 
-CBC Mode
+This allows the experiment to detect repeated ciphertext blocks.
 
-CBC mode combines each plaintext block with the previous ciphertext block before encryption.
+<br>
 
-The first block uses a randomly generated Initialization Vector (IV).
+## ✨ Features
 
-iv = get_random_bytes(AES.block_size)
+| Feature | Description |
+|---|---|
+| 🔐 AES-128 | Uses a 128-bit AES key |
+| 🔴 ECB | Demonstrates pattern leakage |
+| 🟢 CBC | Demonstrates block chaining |
+| 🎲 Random IV | Generates a new IV for CBC |
+| 📦 Block Analysis | Displays 16-byte ciphertext blocks |
+| 🔍 Pattern Detection | Counts repeated blocks |
+| 🔓 Decryption | Recovers original plaintext |
+| ✅ Verification | Confirms successful encryption/decryption |
 
+<br>
 
-Because the IV is random and subsequent blocks depend on previous ciphertext blocks, identical plaintext patterns do not normally produce identical ciphertext blocks.
+## 🛠️ Installation
 
-AES Block Size
+Install PyCryptodome:
 
-AES operates on blocks of 16 bytes.
+```bash
+pip install pycryptodome
+```
 
-The program uses:
+Then run the notebook in **Google Colab** or **Jupyter Notebook**.
 
-AES.block_size
+<br>
 
+## 📁 Project Structure
 
-to determine the block size and applies PKCS#7 padding using:
+```
+AES-Security-Analysis/
+│
+├── 📓 Untitled0.ipynb
+└── 📄 README.md
+```
 
-pad()
+<br>
 
+## ✅ Expected Output
 
-Padding is removed during decryption using:
+The program verifies that both encryption modes successfully recover the original plaintext:
 
-unpad()
-
-Security Comparison
-Feature	ECB	CBC
-Full name	Electronic Codebook	Cipher Block Chaining
-IV required	No	Yes
-Identical plaintext blocks	Produce identical ciphertext blocks	Normally produce different ciphertext blocks
-Pattern leakage	Yes	Significantly reduced
-Chaining	No	Yes
-Suitable for general data encryption	Generally no	Better, but requires correct IV handling
-Expected Output
-
-The program displays:
-
-Original plaintext
-ECB ciphertext
-ECB decrypted plaintext
-ECB ciphertext blocks
-Number of ECB blocks
-Number of unique ECB blocks
-CBC IV
-CBC ciphertext
-CBC decrypted plaintext
-CBC ciphertext blocks
-Number of CBC blocks
-Number of unique CBC blocks
-Security observations
-Decryption verification
-Final conclusion
-
-The verification section should show:
-
+```
 ECB: Decryption successful.
 CBC: Decryption successful.
+```
 
-Project Structure
-.
-├── Untitled0.ipynb
-└── README.md
+The security analysis should show that ECB may contain repeated ciphertext blocks, while CBC produces different blocks for the repeated plaintext pattern.
 
-Important Security Note
+<br>
 
-This experiment is intended for educational purposes.
+## 🛡️ Security Note
 
-Although CBC hides the direct block-pattern leakage demonstrated by ECB, CBC by itself does not provide authentication or integrity protection. For new applications, an authenticated encryption mode such as AES-GCM is generally preferable.
+> This project is designed for **educational purposes**.
+>
+> ECB should generally be avoided for encrypting structured or multi-block data because it can reveal plaintext patterns.
+>
+> CBC reduces this particular problem but does not provide authentication or integrity protection. For modern applications, an authenticated encryption mode such as **AES-GCM** is generally preferred.
 
-Also, the example AES key is hard-coded solely for demonstration and should not be used for real-world security.
+<br>
 
-Conclusion
+<div align="center">
 
-This experiment demonstrates why the choice of encryption mode is important.
+### 🔐 Key Takeaway
 
-ECB encrypts each block independently, allowing identical plaintext blocks to produce identical ciphertext blocks and potentially revealing patterns.
+**AES is strong, but the encryption mode matters.**
 
-CBC uses a random IV and chaining between blocks, making repeated plaintext patterns much harder to identify from the ciphertext.
+<br>
 
-Therefore, ECB should generally be avoided for encrypting structured or multi-block data, while CBC requires careful IV management and does not provide authentication on its own.
+🔴 **ECB** → Pattern Leakage ⚠️
+&nbsp;&nbsp;&nbsp;&nbsp;
+🟢 **CBC** → Chaining + Random IV 🔒
 
-License
+<br>
 
-This project is provided for educational and demonstration purposes.
+⭐ *Cryptography Experiment* ⭐
+Built for learning and security analysis
+
+</div>
